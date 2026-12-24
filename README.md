@@ -1,12 +1,14 @@
 # CLUTCH-HashLab
 
-## English
+### English · Did the downloaded file change?
 
-A tool that calculates a digital fingerprint (hash) for one or more files. Compare it with a trusted fingerprint to check whether a file has changed.
+Calculate its SHA-256 fingerprint and compare it with the one published by a source you trust. A mismatch tells you the bytes differ. You can also calculate fingerprints for several files in one run.
 
-## French
+### French · Le fichier est-il intact ?
 
-Un outil qui calcule une empreinte numérique (hash) pour un ou plusieurs fichiers. Compare-la à une empreinte de confiance pour vérifier si un fichier a changé.
+**Fichier téléchargé → empreinte calculée → comparaison avec l’empreinte de référence.**
+
+L’empreinte de référence doit venir d’une source de confiance. HashLab effectue le calcul en local, même sur de gros fichiers, qu’il lit par blocs.
 
 ## Usage
 
