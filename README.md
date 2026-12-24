@@ -1,6 +1,12 @@
 # CLUTCH-HashLab
 
-Local file integrity verification using Python 3 and the standard library.
+## English
+
+A tool that calculates a digital fingerprint (hash) for one or more files. Compare it with a trusted fingerprint to check whether a file has changed.
+
+## Français
+
+Un outil qui calcule une empreinte numérique (hash) pour un ou plusieurs fichiers. Compare-la à une empreinte de confiance pour vérifier si un fichier a changé.
 
 ## Usage
 
@@ -36,3 +42,5 @@ python -m unittest discover -v
 ## Status
 
 Development prototype. Not a password cracking tool. No external service or network access required.
+
+— **CLUTCH0x**
