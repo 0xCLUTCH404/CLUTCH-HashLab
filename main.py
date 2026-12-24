@@ -1,4 +1,27 @@
-import hashlib,sys
+"""Calculate file digests without loading entire files into memory."""
+import argparse
+import hashlib
 from pathlib import Path
-def digest(data): return hashlib.sha256(data).hexdigest()
-if __name__=='__main__': print(digest(Path(sys.argv[1]).read_bytes()))
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def file_digest(path, algorithm="sha256"):
+    h = hashlib.new(algorithm)
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file", type=Path)
+    parser.add_argument("--algorithm", choices=["sha256", "sha384", "sha512"], default="sha256")
+    args = parser.parse_args()
+    try:
+        print(file_digest(args.file, args.algorithm))
+    except OSError as exc:
+        parser.exit(1, f"Error: {exc}\n")
+
+if __name__ == "__main__":
+    main()
