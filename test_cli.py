@@ -1,4 +1,5 @@
 import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -50,3 +51,41 @@ class VerifyTests(unittest.TestCase):
             mismatch = self.run_cli(str(sample), "--verify", "0" * 64)
             self.assertEqual(mismatch.returncode, 2)
             self.assertIn("Digest mismatch", mismatch.stderr)
+
+    def test_batch_json_preserves_order_and_handles_paths_with_spaces(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "first file"
+            second = Path(directory) / "second"
+            first.write_bytes(b"first")
+            second.write_bytes(b"second")
+            result = self.run_cli(str(second), str(first), "--algorithm", "sha512", "--format", "json")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), {
+                "algorithm": "sha512",
+                "files": [
+                    {"path": str(second), "digest": hashlib.sha512(b"second").hexdigest()},
+                    {"path": str(first), "digest": hashlib.sha512(b"first").hexdigest()},
+                ],
+            })
+
+    def test_batch_failures_do_not_emit_partial_reports(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "first"
+            first.write_bytes(b"data")
+            missing = Path(directory) / "missing"
+            result = self.run_cli(str(first), str(missing), "--format", "json")
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, "")
+            result = self.run_cli(str(first), str(missing), "--verify", "0" * 64)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
+
+    def test_single_file_json_reports_verification_status(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "sample"
+            sample.write_bytes(b"data")
+            for expected, status in ((hashlib.sha256(b"data").hexdigest(), 0), ("0" * 64, 2)):
+                with self.subTest(status=status):
+                    result = self.run_cli(str(sample), "--verify", expected, "--format", "json")
+                    self.assertEqual(result.returncode, status)
+                    self.assertEqual(json.loads(result.stdout)["verified"], status == 0)
