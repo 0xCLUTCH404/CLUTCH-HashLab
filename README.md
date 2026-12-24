@@ -1,10 +1,10 @@
 # CLUTCH-HashLab
 
-### English · Did the downloaded file change?
+### 🇬🇧 English · Did the downloaded file change?
 
 Calculate its SHA-256 fingerprint and compare it with the one published by a source you trust. A mismatch tells you the bytes differ. You can also calculate fingerprints for several files in one run.
 
-### French · Le fichier est-il intact ?
+### 🇫🇷 French · Le fichier est-il intact ?
 
 **Fichier téléchargé → empreinte calculée → comparaison avec l’empreinte de référence.**
 
