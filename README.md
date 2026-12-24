@@ -4,7 +4,7 @@
 
 A tool that calculates a digital fingerprint (hash) for one or more files. Compare it with a trusted fingerprint to check whether a file has changed.
 
-## Français
+## French
 
 Un outil qui calcule une empreinte numérique (hash) pour un ou plusieurs fichiers. Compare-la à une empreinte de confiance pour vérifier si un fichier a changé.
 
