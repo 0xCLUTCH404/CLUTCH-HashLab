@@ -13,6 +13,27 @@ SCRIPT = Path(__file__).with_name("main.py")
 
 
 class VerifyTests(unittest.TestCase):
+    def test_hashes_and_verifies_a_binary_stream(self) -> None:
+        payload = b"\x00\xff\r\n" * 300_000
+        expected = hashlib.sha384(payload).hexdigest()
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--stdin", "--algorithm", "sha384",
+             "--verify", expected, "--format", "json"],
+            input=payload, capture_output=True, check=False, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "algorithm": "sha384",
+            "files": [{"path": "-", "digest": expected}],
+            "verified": True,
+        })
+
+    def test_rejects_mixing_stdin_and_a_file(self) -> None:
+        result = self.run_cli("--stdin", "unused.bin")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("cannot be combined", result.stderr)
+
     def run_cli(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, str(SCRIPT), *args],

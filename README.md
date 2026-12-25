@@ -17,6 +17,7 @@ python main.py example.bin
 python main.py example.bin --algorithm sha512
 python main.py example.bin --verify EXPECTED_SHA256_HEX
 python main.py first.bin second.bin --algorithm sha512 --format json
+python main.py --stdin < example.bin
 ```
 
 Files are read in 1 MiB chunks. Supported algorithms are SHA-256, SHA-384 and
@@ -31,6 +32,10 @@ line for multiple files, escaping non-ASCII path characters for portability.
 Use JSON for processing results programmatically.
 An I/O error prevents a partial report. Verification takes one file and
 includes a Boolean result in JSON mode.
+
+Use `--stdin` instead of file arguments to hash one binary stream, for example
+in a pipeline. Digest verification works with streams too. In JSON, the stream
+is represented by the path `-`.
 
 Exit status 0 indicates success, 1 indicates an I/O error, and 2 indicates a
 mismatch or invalid CLI arguments. Obtain expected digests from a trusted
