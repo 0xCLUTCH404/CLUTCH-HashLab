@@ -4,35 +4,49 @@ import hashlib
 import hmac
 import json
 import re
+import sys
 from pathlib import Path
+from typing import BinaryIO
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
-def file_digest(path, algorithm="sha256"):
+def stream_digest(stream: BinaryIO, algorithm: str) -> str:
     h = hashlib.new(algorithm)
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(chunk)
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        h.update(chunk)
     return h.hexdigest()
+
+
+def file_digest(path: str | Path, algorithm: str = "sha256") -> str:
+    with Path(path).open("rb") as stream:
+        return stream_digest(stream, algorithm)
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", metavar="file", nargs="+", type=Path)
+    parser.add_argument("files", metavar="file", nargs="*", type=Path)
+    parser.add_argument("--stdin", action="store_true", help="Read one binary stream from standard input")
     parser.add_argument("--algorithm", choices=["sha256", "sha384", "sha512"], default="sha256")
     parser.add_argument('--verify', help='Expected hexadecimal digest')
     parser.add_argument("--format", choices=("text", "json"), default="text")
     args = parser.parse_args()
+    if args.stdin and args.files:
+        parser.error("--stdin cannot be combined with file arguments")
+    if not args.stdin and not args.files:
+        parser.error("provide at least one file or use --stdin")
     expected: str | None = None
     if args.verify is not None:
-        if len(args.files) != 1:
+        if not args.stdin and len(args.files) != 1:
             parser.error("--verify requires exactly one input file")
         expected = args.verify.strip().lower()
         width = 2 * hashlib.new(args.algorithm).digest_size
         if len(expected) != width or re.fullmatch(r"[0-9a-f]+", expected) is None:
             parser.error(f"--verify requires exactly {width} hexadecimal digits for {args.algorithm}")
     try:
-        results = [(path, file_digest(path, args.algorithm)) for path in args.files]
+        if args.stdin:
+            results = [("-", stream_digest(sys.stdin.buffer, args.algorithm))]
+        else:
+            results = [(str(path), file_digest(path, args.algorithm)) for path in args.files]
     except OSError as exc:
         parser.exit(1, f"Error: {exc}\n")
 
@@ -40,7 +54,7 @@ def main() -> None:
     if args.format == "json":
         report: dict = {
             "algorithm": args.algorithm,
-            "files": [{"path": str(path), "digest": actual} for path, actual in results],
+            "files": [{"path": path, "digest": actual} for path, actual in results],
         }
         if expected is not None:
             report["verified"] = matched
