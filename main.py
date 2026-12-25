@@ -49,7 +49,7 @@ def main() -> None:
         print(results[0][1])
     else:
         for path, actual in results:
-            print(f"{actual}  {json.dumps(str(path), ensure_ascii=False)}")
+            print(f"{actual}  {json.dumps(str(path))}")
 
     if not matched:
         parser.exit(2, "Digest mismatch\n")

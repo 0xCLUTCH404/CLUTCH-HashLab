@@ -1,10 +1,12 @@
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).with_name("main.py")
@@ -79,6 +81,18 @@ class VerifyTests(unittest.TestCase):
             result = self.run_cli(str(first), str(missing), "--verify", "0" * 64)
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, "")
+
+    def test_batch_text_round_trips_unicode_paths_on_ascii_stdout(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            paths = [Path(directory) / "plain", Path(directory) / "caf\u00e9"]
+            for path in paths:
+                path.write_bytes(b"fixture")
+            with patch.dict(os.environ, {"PYTHONIOENCODING": "ascii"}):
+                result = self.run_cli(*(str(path) for path in paths))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(result.stdout.isascii())
+            rows = [line.split("  ", 1) for line in result.stdout.splitlines()]
+            self.assertEqual([json.loads(encoded_path) for _, encoded_path in rows], list(map(str, paths)))
 
     def test_single_file_json_reports_verification_status(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
