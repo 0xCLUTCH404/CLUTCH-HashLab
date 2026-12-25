@@ -27,7 +27,8 @@ input file is opened.
 
 Pass one or more files to calculate digests in input order. The text format
 prints only the digest for a single file and includes a quoted path on each
-line for multiple files. Use JSON for processing results programmatically.
+line for multiple files, escaping non-ASCII path characters for portability.
+Use JSON for processing results programmatically.
 An I/O error prevents a partial report. Verification takes one file and
 includes a Boolean result in JSON mode.
 
