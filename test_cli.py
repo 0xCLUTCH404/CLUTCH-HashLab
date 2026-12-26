@@ -141,3 +141,15 @@ class VerifyTests(unittest.TestCase):
                     result = self.run_cli(str(sample), "--verify", expected, "--format", "json")
                     self.assertEqual(result.returncode, status)
                     self.assertEqual(json.loads(result.stdout)["verified"], status == 0)
+
+    def test_quiet_verification_reports_only_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "sample"
+            sample.write_bytes(b"fixture")
+            expected = hashlib.sha256(b"fixture").hexdigest()
+            for digest, code, error in ((expected, 0, ""), ("0" * 64, 2, "Digest mismatch")):
+                result = self.run_cli(str(sample), "--verify", digest, "--quiet")
+                self.assertEqual(result.returncode, code)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(result.stderr.strip(), error)
+            self.assertEqual(self.run_cli(str(sample), "--quiet").returncode, 2)
