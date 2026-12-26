@@ -32,7 +32,7 @@ def main() -> None:
     verification.add_argument("--verify-file", type=Path, help="File containing only the expected hexadecimal digest")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--quiet", action="store_true", help="Suppress digest output in text verification mode")
-    args = parser.parse_args()
+    args = parser.parse_intermixed_args()
     if args.quiet and (args.format != "text" or (args.verify is None and args.verify_file is None)):
         parser.error("--quiet requires text output and --verify or --verify-file")
     if args.stdin and args.files:
