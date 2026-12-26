@@ -27,7 +27,9 @@ def main() -> None:
     parser.add_argument("files", metavar="file", nargs="*", type=Path)
     parser.add_argument("--stdin", action="store_true", help="Read one binary stream from standard input")
     parser.add_argument("--algorithm", choices=["sha256", "sha384", "sha512"], default="sha256")
-    parser.add_argument('--verify', help='Expected hexadecimal digest')
+    verification = parser.add_mutually_exclusive_group()
+    verification.add_argument("--verify", help="Expected hexadecimal digest")
+    verification.add_argument("--verify-file", type=Path, help="File containing only the expected hexadecimal digest")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     args = parser.parse_args()
     if args.stdin and args.files:
@@ -35,10 +37,21 @@ def main() -> None:
     if not args.stdin and not args.files:
         parser.error("provide at least one file or use --stdin")
     expected: str | None = None
-    if args.verify is not None:
+    if args.verify is not None or args.verify_file is not None:
         if not args.stdin and len(args.files) != 1:
             parser.error("--verify requires exactly one input file")
-        expected = args.verify.strip().lower()
+        expected = args.verify
+        if args.verify_file is not None:
+            try:
+                with args.verify_file.open(encoding="utf-8-sig") as checksum:
+                    expected = checksum.read(4097)
+            except OSError as exc:
+                parser.exit(1, f"Could not read checksum file: {exc}\n")
+            except UnicodeError:
+                parser.error("--verify-file must contain a UTF-8 hexadecimal digest")
+            if len(expected) > 4096:
+                parser.error("--verify-file must contain a single hexadecimal digest")
+        expected = expected.strip().lower()
         width = 2 * hashlib.new(args.algorithm).digest_size
         if len(expected) != width or re.fullmatch(r"[0-9a-f]+", expected) is None:
             parser.error(f"--verify requires exactly {width} hexadecimal digits for {args.algorithm}")

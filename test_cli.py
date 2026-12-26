@@ -65,6 +65,23 @@ class VerifyTests(unittest.TestCase):
                     self.assertEqual(result.stdout, "")
                     self.assertIn("requires exactly 64 hexadecimal digits", result.stderr)
 
+    def test_verify_file_accepts_plain_hex_and_rejects_bad_input(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "sample"
+            checksum = Path(directory) / "sample.sha256"
+            sample.write_bytes(b"fixture")
+            expected = hashlib.sha256(b"fixture").hexdigest()
+            checksum.write_text(expected.upper() + "\n", encoding="utf-8-sig")
+            verified = self.run_cli(str(sample), "--verify-file", str(checksum), "--format", "json")
+            self.assertEqual(verified.returncode, 0, verified.stderr)
+            self.assertTrue(json.loads(verified.stdout)["verified"])
+            self.assertEqual(self.run_cli(str(sample), "--verify", expected,
+                                          "--verify-file", str(checksum)).returncode, 2)
+            checksum.write_text(expected + "  sample\n", encoding="utf-8")
+            self.assertEqual(self.run_cli(str(sample), "--verify-file", str(checksum)).returncode, 2)
+            checksum.unlink()
+            self.assertEqual(self.run_cli(str(sample), "--verify-file", str(checksum)).returncode, 1)
+
     def test_reports_distinct_mismatch_and_input_error(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             sample = Path(directory) / "sample"

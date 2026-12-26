@@ -53,6 +53,9 @@ Development prototype. Not a password cracking tool. No external service or netw
 
 — **CLUTCH0x**
 
+Use `--verify-file checksum.txt` to read one expected hexadecimal digest
+from a UTF-8 text file. Provide the digest alone, without a filename.
+
 ## Documentation and contributing
 
 - [Architecture](ARCHITECTURE.md) · [Technical guide](docs/technical-guide.md)
