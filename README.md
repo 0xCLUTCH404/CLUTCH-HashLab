@@ -56,6 +56,9 @@ Development prototype. Not a password cracking tool. No external service or netw
 Use `--verify-file checksum.txt` to read one expected hexadecimal digest
 from a UTF-8 text file. Provide the digest alone, without a filename.
 
+Add `--quiet` to text-mode verification to suppress digest output. Exit
+status and errors still indicate whether verification succeeded.
+
 ## Documentation and contributing
 
 - [Architecture](ARCHITECTURE.md) · [Technical guide](docs/technical-guide.md)
