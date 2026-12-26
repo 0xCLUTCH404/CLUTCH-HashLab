@@ -153,3 +153,14 @@ class VerifyTests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertEqual(result.stderr.strip(), error)
             self.assertEqual(self.run_cli(str(sample), "--quiet").returncode, 2)
+
+    def test_accepts_options_between_input_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "first"
+            second = Path(directory) / "second"
+            first.write_bytes(b"first")
+            second.write_bytes(b"second")
+            result = self.run_cli(str(first), "--format", "json", str(second))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([entry["path"] for entry in json.loads(result.stdout)["files"]],
+                             [str(first), str(second)])
