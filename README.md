@@ -70,3 +70,8 @@ status and errors still indicate whether verification succeeded.
 - [Architecture](ARCHITECTURE.md) · [Technical guide](docs/technical-guide.md)
 - [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 - [CI runs](https://github.com/0xCLUTCH404/CLUTCH-HashLab/actions)
+
+
+## Windows Desktop Preview
+
+![CLUTCH-HashLab Windows interface](docs/screenshots/CLUTCH-HashLab.webp)
