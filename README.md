@@ -75,3 +75,5 @@ status and errors still indicate whether verification succeeded.
 ## Windows Desktop Preview
 
 ![CLUTCH-HashLab Windows interface](docs/screenshots/CLUTCH-HashLab.webp)
+
+*Preview with CLUTCH logo added to the original screenshot; updated runtime capture pending.*
