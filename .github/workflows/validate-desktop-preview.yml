@@ -68,9 +68,10 @@ jobs:
             Write-Host "Responsive window: $($window.MainWindowTitle)"
             if (!$window.CloseMainWindow()) { throw 'Could not request window close' }
             if (!$window.WaitForExit(15000)) { throw 'Preview did not close within 15 seconds' }
-            if ($window.ExitCode -ne 0) { throw "Preview closed with exit code $($window.ExitCode)" }
+            if ($null -ne $window.ExitCode -and $window.ExitCode -ne 0) { throw "Preview closed with exit code $($window.ExitCode)" }
+            # Get-Process may not retain a child exit code; the one-file launcher forwards the app exit code.
             if (!$launcher.WaitForExit(15000)) { throw 'One-file launcher did not exit' }
-            if ($launcher.ExitCode -ne 0) { throw "Launcher closed with exit code $($launcher.ExitCode)" }
+            if ($null -eq $launcher.ExitCode -or $launcher.ExitCode -ne 0) { throw "Launcher did not report a successful exit code: $($launcher.ExitCode)" }
           } finally {
             PreviewProcesses | Stop-Process -Force -ErrorAction SilentlyContinue
           }
