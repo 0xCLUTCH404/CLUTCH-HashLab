@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import hmac
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -22,6 +23,15 @@ def file_digest(path: str | Path, algorithm: str = "sha256") -> str:
     with Path(path).open("rb") as stream:
         return stream_digest(stream, algorithm)
 
+def checksum_line(path: str, actual: str) -> bytes:
+    """Format a binary-mode GNU coreutils checksum record."""
+    filename = os.fsencode(path)
+    escaped = any(char in filename for char in (b"\\", b"\n", b"\r"))
+    if escaped:
+        filename = filename.replace(b"\\", b"\\\\").replace(b"\n", b"\\n").replace(b"\r", b"\\r")
+    return (b"\\" if escaped else b"") + actual.encode("ascii") + b" *" + filename + b"\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", metavar="file", nargs="*", type=Path)
@@ -30,7 +40,7 @@ def main() -> None:
     verification = parser.add_mutually_exclusive_group()
     verification.add_argument("--verify", help="Expected hexadecimal digest")
     verification.add_argument("--verify-file", type=Path, help="File containing only the expected hexadecimal digest")
-    parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--format", choices=("text", "json", "checksum"), default="text")
     parser.add_argument("--quiet", action="store_true", help="Suppress digest output in text verification mode")
     args = parser.parse_intermixed_args()
     if args.quiet and (args.format != "text" or (args.verify is None and args.verify_file is None)):
@@ -75,6 +85,11 @@ def main() -> None:
         if expected is not None:
             report["verified"] = matched
         print(json.dumps(report, indent=2))
+    elif args.format == "checksum":
+        for path, actual in results:
+            if path == "-" and not args.stdin:
+                path = "./-"
+            sys.stdout.buffer.write(checksum_line(path, actual))
     elif not args.quiet:
         if len(results) == 1:
             print(results[0][1])
