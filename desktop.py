@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, ttk
 
 import main as engine
 
-CONFIG = ["File integrity","Calculate SHA fingerprints and verify a trusted checksum.",[["file","File","file","",True],["algorithm","Algorithm","choice","sha256",["sha256","sha384","sha512"]],["verify","Expected digest (optional)","text","",False]],["--format=json"],[2]]
+CONFIG = ["File integrity","Calculate SHA fingerprints and verify a trusted checksum.",[["file","File","file","",True],["algorithm","Algorithm","choice","sha256",["sha256","sha384","sha512"]],["verify","Expected digest (optional)","text","",False],["verify-file","Checksum file (optional)","file","",False]],["--format=json"],[2]]
 TITLE, DESCRIPTION, FIELDS, FIXED, SPECIAL_CODES = CONFIG
 PROJECT = "CLUTCH-HashLab"
 BG, PANEL, RED, WHITE, MUTED = "#09090b", "#18181b", "#ee0113", "#ffffff", "#b4b4bf"
@@ -20,6 +20,8 @@ ENGINE_LOCK = threading.Lock()
 
 
 def arguments(values):
+    if values["verify"] and values["verify-file"]:
+        raise ValueError("Choose either an expected digest or a checksum file, not both.")
     args = list(FIXED)
     for index, field in enumerate(FIELDS):
         key, label, kind, _, *extra = field
