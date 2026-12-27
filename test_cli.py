@@ -164,3 +164,25 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual([entry["path"] for entry in json.loads(result.stdout)["files"]],
                              [str(first), str(second)])
+
+    def test_checksum_output_includes_binary_marker_and_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "sample file"
+            sample.write_bytes(b"fixture")
+            expected = hashlib.sha256(b"fixture").hexdigest()
+            result = self.run_cli(str(sample), "--format", "checksum")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            # POSIX filenames without reserved characters need no escaping.
+            if os.name == "posix":
+                self.assertEqual(result.stdout, f"{expected} *{sample}\n")
+            else:
+                self.assertIn(f"{expected} *", result.stdout)
+
+    def test_checksum_output_for_binary_standard_input(self):
+        payload = b"\x00\xff"
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--stdin", "--format", "checksum"],
+            input=payload, capture_output=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, hashlib.sha256(payload).hexdigest().encode() + b" *-\n")
