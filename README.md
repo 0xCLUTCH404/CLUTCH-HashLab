@@ -21,14 +21,16 @@ L’empreinte de référence doit venir d’une source de confiance. HashLab eff
 ```sh
 python main.py example.bin
 python main.py example.bin --algorithm sha512
+python main.py example.bin --algorithm sha3_256
 python main.py example.bin --verify EXPECTED_SHA256_HEX
 python main.py first.bin second.bin --algorithm sha512 --format json
 python main.py --stdin < example.bin
 ```
 
-Files are read in 1 MiB chunks. Supported algorithms are SHA-256, SHA-384 and
-SHA-512. Set `--verify` to an ASCII hexadecimal digest of the selected
-algorithm (64, 96 or 128 digits, respectively). Uppercase digits and
+Files are read in 1 MiB chunks. Supported algorithms are SHA-256, SHA-384, SHA-512 and their SHA-3
+counterparts (`sha3_256`, `sha3_384`, `sha3_512`). Set `--verify` to an
+ASCII hexadecimal digest of the selected algorithm (64, 96 or 128 digits
+for 256-, 384- or 512-bit digests, respectively). Uppercase digits and
 surrounding whitespace are accepted. Invalid digests are rejected before the
 input file is opened.
 

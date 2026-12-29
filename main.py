@@ -26,7 +26,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", metavar="file", nargs="*", type=Path)
     parser.add_argument("--stdin", action="store_true", help="Read one binary stream from standard input")
-    parser.add_argument("--algorithm", choices=["sha256", "sha384", "sha512"], default="sha256")
+    parser.add_argument("--algorithm", choices=["sha256", "sha384", "sha512", "sha3_256", "sha3_384", "sha3_512"], default="sha256")
     verification = parser.add_mutually_exclusive_group()
     verification.add_argument("--verify", help="Expected hexadecimal digest")
     verification.add_argument("--verify-file", type=Path, help="File containing only the expected hexadecimal digest")

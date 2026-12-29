@@ -46,7 +46,7 @@ class VerifyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             sample = Path(directory) / "sample"
             sample.write_bytes(b"test data")
-            for algorithm in ("sha256", "sha384", "sha512"):
+            for algorithm in ("sha256", "sha384", "sha512", "sha3_256", "sha3_384", "sha3_512"):
                 with self.subTest(algorithm=algorithm):
                     digest = hashlib.new(algorithm, b"test data").hexdigest()
                     result = self.run_cli(
