@@ -24,6 +24,19 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertFalse(json.loads(out)["verified"])
 
+    def test_sha3_256_verifies_known_digest(self):
+        values = {field[0]: field[3] for field in desktop.FIELDS}
+        choices = next(field[4] for field in desktop.FIELDS if field[0] == "algorithm")
+        self.assertIn("sha3_256", choices)
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory) / "sample.bin"
+            p.write_bytes(b"abc")
+            values.update(file=str(p), algorithm="sha3_256",
+                          verify="3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532")
+            code, out, err = desktop.execute(desktop.arguments(values))
+            self.assertEqual(code, 0, err)
+            self.assertTrue(json.loads(out)["verified"])
+
     def test_restores_argv_on_invalid_input(self):
         before = sys.argv
         code, _, diagnostic = desktop.execute(["--definitely-invalid-flag"])

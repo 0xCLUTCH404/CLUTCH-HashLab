@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, ttk
 
 import main as engine
 
-CONFIG = ["File integrity","Calculate SHA fingerprints and verify a trusted checksum.",[["file","File","file","",True],["algorithm","Algorithm","choice","sha256",["sha256","sha384","sha512"]],["verify","Expected digest (optional)","text","",False]],["--format=json"],[2]]
+CONFIG = ["File integrity","Calculate SHA fingerprints and verify a trusted checksum.",[["file","File","file","",True],["algorithm","Algorithm","choice","sha256",["sha256","sha384","sha512","sha3_256","sha3_384","sha3_512"]],["verify","Expected digest (optional)","text","",False]],["--format=json"],[2]]
 TITLE, DESCRIPTION, FIELDS, FIXED, SPECIAL_CODES = CONFIG
 PROJECT = "CLUTCH-HashLab"
 BG, PANEL, RED, WHITE, MUTED = "#09090b", "#18181b", "#ee0113", "#ffffff", "#b4b4bf"
