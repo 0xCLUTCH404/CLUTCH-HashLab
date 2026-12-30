@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Studio development preview
+
+- Build SHA-2/SHA-3 directory manifests with relative paths, compare later snapshots and show matching/added/missing/modified files.
+- Added regression checks and an operator guide.
+
 ## Unreleased
 
 - Add SHA3-256, SHA3-384 and SHA3-512 support to the CLI and desktop interface.
