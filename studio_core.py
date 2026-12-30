@@ -27,25 +27,40 @@ def safe_relative(value):
     return p
 
 
+def _signature(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _regular(info):
+    return stat.S_ISREG(info.st_mode) and not getattr(info,"st_file_attributes",0)&getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0)
+
+
 def file_hash(path,algo,budget):
     before=path.lstat()
-    if not stat.S_ISREG(before.st_mode) or path.is_symlink() or getattr(before,"st_file_attributes",0)&getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0):
-        raise ValueError("Not a regular non-link file")
+    if not _regular(before): raise ValueError("Not a regular non-link file")
     if before.st_size>budget: raise ValueError("Hashing exceeds configured byte budget")
     h=hashlib.new(algo);count=0
     flags=os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0)|getattr(os,"O_BINARY",0)
-    fd=os.open(path,flags)
+    if os.name=="nt":
+        from windows_file import open_readonly
+        fd=open_readonly(path)
+    else:
+        fd=os.open(path,flags)
     with os.fdopen(fd,"rb") as f:
         begin=os.fstat(f.fileno())
-        if not stat.S_ISREG(begin.st_mode) or (begin.st_dev,begin.st_ino)!=(before.st_dev,before.st_ino): raise ValueError("File changed before hashing")
+        # Windows path-stat and descriptor-stat identities are not directly
+        # comparable. The native handle denies writes/deletes and leaf reparsing.
+        locked=path.lstat()
+        if not _regular(begin) or not _regular(locked) or _signature(before)!=_signature(locked) or begin.st_size!=locked.st_size or (os.name!="nt" and _signature(before)!=_signature(begin)):
+            raise ValueError("File changed before hashing")
         for chunk in iter(lambda:f.read(1024*1024),b""):
             count+=len(chunk)
             if count>budget: raise ValueError("Hashing exceeds configured byte budget")
             h.update(chunk)
         end=os.fstat(f.fileno())
-    after=path.lstat()
-    signature=lambda x:(x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
-    if count!=begin.st_size or signature(before)!=signature(begin) or signature(begin)!=signature(end) or signature(end)!=signature(after) or not stat.S_ISREG(after.st_mode): raise ValueError("File changed during hashing")
+        after=path.lstat()
+        if count!=begin.st_size or not _regular(after) or _signature(before)!=_signature(after) or _signature(begin)!=_signature(end):
+            raise ValueError("File changed during hashing")
     return count,h.hexdigest()
 
 
