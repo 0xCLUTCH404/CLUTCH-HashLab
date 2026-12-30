@@ -25,6 +25,8 @@ python main.py example.bin --algorithm sha3_256
 python main.py example.bin --verify EXPECTED_SHA256_HEX
 python main.py first.bin second.bin --algorithm sha512 --format json
 python main.py --stdin < example.bin
+python main.py file1.bin file2.bin --format checksum > SHA256SUMS
+sha256sum -c SHA256SUMS
 ```
 
 Files are read in 1 MiB chunks. Supported algorithms are SHA-256, SHA-384, SHA-512 and their SHA-3
@@ -37,7 +39,11 @@ input file is opened.
 Pass one or more files to calculate digests in input order. The text format
 prints only the digest for a single file and includes a quoted path on each
 line for multiple files, escaping non-ASCII path characters for portability.
-Use JSON for processing results programmatically.
+Use JSON for processing results programmatically. For GNU coreutils
+interoperability, `--format checksum` writes binary-mode checksum records,
+including escaped filenames, suitable for `sha256sum -c` (or the matching
+SHA-384/SHA-512 utility). Run verification from the same directory for
+relative paths. Only verify manifests from trusted sources.
 An I/O error prevents a partial report. Verification takes one file and
 includes a Boolean result in JSON mode.
 
