@@ -6,7 +6,7 @@ Build SHA-2/SHA-3 directory manifests with relative paths, compare later snapsho
 
 Choose examples/evidence in Build integrity manifest, export JSON outside that folder, then use the exported file as the baseline for Verify baseline. Alter only a disposable copy.
 
-The analysis workspace runs in a worker thread. Search or sort the result table, navigate its pages, select an evidence row and review the chart/graph and explanatory notes. JSON exports use the versioned clutch-report/v1 schema; CSV exports contain result rows. Export destinations must not exist. Review outputs before sharing.
+The analysis workspace runs in a worker thread. Search or sort the result table, navigate its pages, select an evidence row and review the chart/graph and explanatory notes. JSON exports use the versioned clutch-report/v1 schema; CSV exports contain result rows. The printable HTML report includes metrics, explanatory notes, metadata and up to 2,000 available evidence rows and relationships; the limits are shown explicitly. Open the HTML locally in a browser and use Print to save PDF. The presentation contains no scripts or external resources; sensitive text remains sensitive. Export destinations must not exist. Review outputs before sharing.
 
 ## Boundaries
 

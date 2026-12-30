@@ -4,6 +4,7 @@
 
 - Build SHA-2/SHA-3 directory manifests with relative paths, compare later snapshots and show matching/added/missing/modified files.
 - Added regression checks and an operator guide.
+- Added a self-contained printable HTML report export with explicit display limits and escaped evidence.
 
 ## Unreleased
 
