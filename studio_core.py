@@ -14,7 +14,7 @@ COLS=("path","size","digest","status")
 
 def root_dir(path):
     p=Path(path).expanduser().absolute()
-    if p.is_symlink() or not p.is_dir(): raise ValueError("Select a regular directory")
+    if p.is_symlink() or not p.is_dir() or getattr(p.lstat(),"st_file_attributes",0)&getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0): raise ValueError("Select a regular directory")
     return p.resolve()
 
 
@@ -27,23 +27,40 @@ def safe_relative(value):
     return p
 
 
+def _signature(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _regular(info):
+    return stat.S_ISREG(info.st_mode) and not getattr(info,"st_file_attributes",0)&getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0)
+
+
 def file_hash(path,algo,budget):
     before=path.lstat()
-    if not stat.S_ISREG(before.st_mode) or path.is_symlink() or getattr(before,"st_file_attributes",0)&getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0):
-        raise ValueError("Not a regular non-link file")
+    if not _regular(before): raise ValueError("Not a regular non-link file")
     if before.st_size>budget: raise ValueError("Hashing exceeds configured byte budget")
     h=hashlib.new(algo);count=0
     flags=os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0)|getattr(os,"O_BINARY",0)
-    fd=os.open(path,flags)
+    if os.name=="nt":
+        from windows_file import open_readonly
+        fd=open_readonly(path)
+    else:
+        fd=os.open(path,flags)
     with os.fdopen(fd,"rb") as f:
         begin=os.fstat(f.fileno())
-        if not stat.S_ISREG(begin.st_mode) or (begin.st_dev,begin.st_ino)!=(before.st_dev,before.st_ino): raise ValueError("File changed before hashing")
+        # Windows path-stat and descriptor-stat identities are not directly
+        # comparable. The native handle denies writes/deletes and leaf reparsing.
+        locked=path.lstat()
+        if not _regular(begin) or not _regular(locked) or _signature(before)!=_signature(locked) or begin.st_size!=locked.st_size or (os.name!="nt" and _signature(before)!=_signature(begin)):
+            raise ValueError("File changed before hashing")
         for chunk in iter(lambda:f.read(1024*1024),b""):
             count+=len(chunk)
             if count>budget: raise ValueError("Hashing exceeds configured byte budget")
             h.update(chunk)
         end=os.fstat(f.fileno())
-    if count!=begin.st_size or (begin.st_size,begin.st_mtime_ns)!=(end.st_size,end.st_mtime_ns): raise ValueError("File changed during hashing")
+        after=path.lstat()
+        if count!=begin.st_size or not _regular(after) or _signature(before)!=_signature(after) or _signature(begin)!=_signature(end):
+            raise ValueError("File changed during hashing")
     return count,h.hexdigest()
 
 
@@ -104,5 +121,27 @@ def verify(v):
     return Report("Integrity verification",("path","size","status","digest","expected"),rows,{"Matches":stats['Match'],"Modified":stats['Modified'],"Missing":stats['Missing'],"Added":stats['Added'],"Skipped":skipped},dict(stats),["Differences reflect the selected snapshots, not proof of malicious activity. Baseline authenticity must be established separately. Symlinks and special files are never hashed."],metadata={"algorithm":algo,"bytes_hashed":total})
 
 
+def compare_manifests(v):
+    algo,a=parse_manifest(v["baseline"]); new_algo,b=parse_manifest(v["current"])
+    if algo!=new_algo: raise ValueError("Manifest algorithms must match")
+    from collections import defaultdict
+    removed,added=defaultdict(list),defaultdict(list)
+    for path in a.keys()-b.keys(): removed[a[path]].append(path)
+    for path in b.keys()-a.keys(): added[b[path]].append(path)
+    rows=[]
+    for path in sorted(a.keys()|b.keys()):
+        old,new=a.get(path),b.get(path)
+        status="Added" if old is None else "Missing" if new is None else "Match" if old==new else "Modified"
+        candidates=removed[new] if old is None else added[old] if new is None else []
+        reciprocal=len(added[new] if old is None else removed[old] if new is None else [])
+        rows.append(dict(path=path,status=status,baseline_size=old[0] if old else None,current_size=new[0] if new else None,
+            baseline_digest=old[1] if old else "",current_digest=new[1] if new else "",candidate_count=len(candidates),
+            candidate_path=candidates[0] if len(candidates)==1 and reciprocal==1 else "",
+            relocation="Possible unique match" if len(candidates)==1 and reciprocal==1 else "Ambiguous" if candidates else ""))
+    counts=Counter(r["status"] for r in rows)
+    return Report("Manifest evidence comparison",("path","status","baseline_size","current_size","baseline_digest","current_digest","candidate_count","candidate_path","relocation"),rows,
+        dict(counts),dict(counts),["Compares validated local manifest records without opening referenced paths. Equal size and digest indicate a possible relocation, not proof of a move, authenticity or custody. Ambiguous duplicate candidates are not paired."],metadata={"algorithm":algo})
+
+
 def operations(_backend=None):
-    return [Operation("Build integrity manifest","Recursively hash up to 10,000 regular files / 16 GiB. Export a baseline to another directory.",(Field("root","Evidence directory","directory"),Field("algorithm","Algorithm","choice","sha256",ALGORITHMS)),manifest),Operation("Verify baseline","Re-hash a selected directory and identify matching, added, missing and modified files.",(Field("root","Evidence directory","directory"),Field("manifest","Baseline JSON","file")),verify)]
+    return [Operation("Build integrity manifest","Recursively hash up to 10,000 regular files / 16 GiB. Export a baseline to another directory.",(Field("root","Evidence directory","directory"),Field("algorithm","Algorithm","choice","sha256",ALGORITHMS)),manifest),Operation("Verify baseline","Re-hash a selected directory and identify matching, added, missing and modified files.",(Field("root","Evidence directory","directory"),Field("manifest","Baseline JSON","file")),verify), Operation("Compare evidence manifests","Compare two validated manifests and identify possible path relocations without opening evidence files.",(Field("baseline","Baseline manifest JSON","file"),Field("current","Current manifest JSON","file")),compare_manifests)]
