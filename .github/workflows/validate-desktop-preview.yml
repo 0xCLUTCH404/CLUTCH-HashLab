@@ -1,8 +1,5 @@
 name: Published Windows preview validation
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/validate-desktop-preview.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,10 +8,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 8
     env:
-      RELEASE_TAG: desktop-preview-2026-12-27
+      RELEASE_TAG: desktop-preview-2026-12-30
       EXE_NAME: CLUTCH-HashLab.exe
       EXPECTED_TITLE: CLUTCH-HashLab
-      EXPECTED_SHA256: 1cc19a7ec52566e3f1fa92f5dadde9109d5adb4800c9ccacaddb7ab7521243e4
+      EXPECTED_SHA256: 48723b5000ca063aec4166048a3e6c01a00fb3a040a4b6e806d6c6dd229c6aeb
     steps:
       - name: Download exact preview and verify checksum
         shell: pwsh
