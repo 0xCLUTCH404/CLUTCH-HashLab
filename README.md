@@ -1,5 +1,14 @@
 # CLUTCH-HashLab
 
+## CLUTCH Studio — development preview
+
+**Forensic integrity workspace.** Build SHA-2/SHA-3 directory manifests with relative paths, compare later snapshots and show matching/added/missing/modified files.
+
+Choose examples/evidence in Build integrity manifest, export JSON outside that folder, then use the exported file as the baseline for Verify baseline. Alter only a disposable copy.
+
+See [Studio operator guide](docs/STUDIO.md) for workflow, limitations and verification. This is an experimental local workspace, not a production security product.
+Launch with `python desktop.py`; the original interface is available with `python desktop.py --classic` and the CLI is unchanged.
+
 ## Windows desktop
 
 Download and extract the repository, then double-click `Launch-Windows.cmd` (Python 3.10+ with Tk and the Windows Python launcher required), or run `python desktop.py`. The red, white and black interface uses the same CLI engine, runs analysis in a worker thread and supports copying and exporting reports. The terminal commands below remain available.
