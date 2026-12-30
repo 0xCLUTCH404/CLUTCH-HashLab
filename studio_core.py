@@ -14,7 +14,7 @@ COLS=("path","size","digest","status")
 
 def root_dir(path):
     p=Path(path).expanduser().absolute()
-    if p.is_symlink() or not p.is_dir(): raise ValueError("Select a regular directory")
+    if p.is_symlink() or not p.is_dir() or getattr(p.lstat(),"st_file_attributes",0)&getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0): raise ValueError("Select a regular directory")
     return p.resolve()
 
 
@@ -43,7 +43,9 @@ def file_hash(path,algo,budget):
             if count>budget: raise ValueError("Hashing exceeds configured byte budget")
             h.update(chunk)
         end=os.fstat(f.fileno())
-    if count!=begin.st_size or (begin.st_size,begin.st_mtime_ns)!=(end.st_size,end.st_mtime_ns): raise ValueError("File changed during hashing")
+    after=path.lstat()
+    signature=lambda x:(x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
+    if count!=begin.st_size or signature(before)!=signature(begin) or signature(begin)!=signature(end) or signature(end)!=signature(after) or not stat.S_ISREG(after.st_mode): raise ValueError("File changed during hashing")
     return count,h.hexdigest()
 
 
@@ -104,5 +106,27 @@ def verify(v):
     return Report("Integrity verification",("path","size","status","digest","expected"),rows,{"Matches":stats['Match'],"Modified":stats['Modified'],"Missing":stats['Missing'],"Added":stats['Added'],"Skipped":skipped},dict(stats),["Differences reflect the selected snapshots, not proof of malicious activity. Baseline authenticity must be established separately. Symlinks and special files are never hashed."],metadata={"algorithm":algo,"bytes_hashed":total})
 
 
+def compare_manifests(v):
+    algo,a=parse_manifest(v["baseline"]); new_algo,b=parse_manifest(v["current"])
+    if algo!=new_algo: raise ValueError("Manifest algorithms must match")
+    from collections import defaultdict
+    removed,added=defaultdict(list),defaultdict(list)
+    for path in a.keys()-b.keys(): removed[a[path]].append(path)
+    for path in b.keys()-a.keys(): added[b[path]].append(path)
+    rows=[]
+    for path in sorted(a.keys()|b.keys()):
+        old,new=a.get(path),b.get(path)
+        status="Added" if old is None else "Missing" if new is None else "Match" if old==new else "Modified"
+        candidates=removed[new] if old is None else added[old] if new is None else []
+        reciprocal=len(added[new] if old is None else removed[old] if new is None else [])
+        rows.append(dict(path=path,status=status,baseline_size=old[0] if old else None,current_size=new[0] if new else None,
+            baseline_digest=old[1] if old else "",current_digest=new[1] if new else "",candidate_count=len(candidates),
+            candidate_path=candidates[0] if len(candidates)==1 and reciprocal==1 else "",
+            relocation="Possible unique match" if len(candidates)==1 and reciprocal==1 else "Ambiguous" if candidates else ""))
+    counts=Counter(r["status"] for r in rows)
+    return Report("Manifest evidence comparison",("path","status","baseline_size","current_size","baseline_digest","current_digest","candidate_count","candidate_path","relocation"),rows,
+        dict(counts),dict(counts),["Compares validated local manifest records without opening referenced paths. Equal size and digest indicate a possible relocation, not proof of a move, authenticity or custody. Ambiguous duplicate candidates are not paired."],metadata={"algorithm":algo})
+
+
 def operations(_backend=None):
-    return [Operation("Build integrity manifest","Recursively hash up to 10,000 regular files / 16 GiB. Export a baseline to another directory.",(Field("root","Evidence directory","directory"),Field("algorithm","Algorithm","choice","sha256",ALGORITHMS)),manifest),Operation("Verify baseline","Re-hash a selected directory and identify matching, added, missing and modified files.",(Field("root","Evidence directory","directory"),Field("manifest","Baseline JSON","file")),verify)]
+    return [Operation("Build integrity manifest","Recursively hash up to 10,000 regular files / 16 GiB. Export a baseline to another directory.",(Field("root","Evidence directory","directory"),Field("algorithm","Algorithm","choice","sha256",ALGORITHMS)),manifest),Operation("Verify baseline","Re-hash a selected directory and identify matching, added, missing and modified files.",(Field("root","Evidence directory","directory"),Field("manifest","Baseline JSON","file")),verify), Operation("Compare evidence manifests","Compare two validated manifests and identify possible path relocations without opening evidence files.",(Field("baseline","Baseline manifest JSON","file"),Field("current","Current manifest JSON","file")),compare_manifests)]

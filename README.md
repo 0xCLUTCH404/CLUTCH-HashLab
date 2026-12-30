@@ -88,3 +88,7 @@ status and errors still indicate whether verification succeeded.
 ![CLUTCH-HashLab Windows interface](docs/screenshots/CLUTCH-HashLab.webp)
 
 *Preview with CLUTCH logo added to the original screenshot; updated runtime capture pending.*
+
+### Advanced Studio workflow
+
+Use **Compare evidence manifests** to compare two validated JSON baselines with the same hash algorithm without opening any referenced file. Added, missing, modified and unchanged paths include both digests. Unique equal-size/hash pairs are possible relocations; repeated matches are explicitly ambiguous.
