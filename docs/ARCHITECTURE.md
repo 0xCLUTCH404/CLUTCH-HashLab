@@ -14,10 +14,10 @@ A digest verifies integrity against a trusted expected value, not authorship. Lo
 
 Test all supported algorithms, uppercase reference digests, batch paths with spaces, invalid digest syntax and failure without partial output.
 
-See [technical guide](docs/technical-guide.md) and [security policy](SECURITY.md).
+See [technical guide](technical-guide.md) and [security policy](../SECURITY.md).
 
 ## Studio workspace (development preview)
 
 Build SHA-2/SHA-3 directory manifests with relative paths, compare later snapshots and show matching/added/missing/modified files.
 
-The UI in studio_ui.py consumes Operation/Field/Report contracts in studio_common.py. Module-specific analysis is in studio_core.py; desktop.py preserves the original engine and classic view. Workers return structured results, without executing shell commands.
+The UI in src/studio_ui.py consumes Operation/Field/Report contracts in studio_common.py. Module-specific analysis is in src/studio_core.py; src/desktop.py preserves the original engine and classic view. Workers return structured results, without executing shell commands.
