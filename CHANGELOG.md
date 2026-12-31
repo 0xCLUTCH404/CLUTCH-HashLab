@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased — Studio development preview
+## 30 December 2026 — current Studio preview
 
 - Build SHA-2/SHA-3 directory manifests with relative paths, compare later snapshots and show matching/added/missing/modified files.
 - Added regression checks and an operator guide.
 - Added a self-contained printable HTML report export with explicit display limits and escaped evidence.
 
-## Unreleased
+## Earlier development
 
 - Add SHA3-256, SHA3-384 and SHA3-512 support to the CLI and desktop interface.
 
