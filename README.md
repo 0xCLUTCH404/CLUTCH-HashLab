@@ -1,7 +1,8 @@
 # CLUTCH-HashLab
 
-**Windows x64 (desktop or laptop):** go to [Releases](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases), choose the newest Windows desktop preview, verify its published `SHA256SUMS.txt`, and launch `CLUTCH-HashLab.exe`. No Python source checkout or separate installer is required. The executable is unsigned and experimental.
+## Current release — 30 December 2026 · Studio preview
 
+**Windows x64 (desktop and laptop):** [Download CLUTCH-HashLab.exe](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/download/desktop-preview-2026-12-30/CLUTCH-HashLab.exe) · [SHA256SUMS.txt](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/download/desktop-preview-2026-12-30/SHA256SUMS.txt) · [Release details](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/tag/desktop-preview-2026-12-30). Verify the checksum before running. The portable executable is unsigned; source files are for developers.
 
 ## CLUTCH Studio — development preview
 
@@ -10,13 +11,13 @@
 Choose examples/evidence in Build integrity manifest, export JSON outside that folder, then use the exported file as the baseline for Verify baseline. Alter only a disposable copy.
 
 See [Studio operator guide](docs/STUDIO.md) for workflow, limitations and verification. This is an experimental local workspace, not a production security product.
-Launch with `python desktop.py`; the original interface is available with `python desktop.py --classic` and the CLI is unchanged.
+For development, launch the current Studio workspace with `python desktop.py`. The command-line interface remains supported.
 
 ## Windows desktop
 
 For development from source, download and extract the repository, then double-click `Launch-Windows.cmd` (Python 3.10+ with Tk and the Windows Python launcher required), or run `python desktop.py`. The red, white and black interface uses the same CLI engine, runs analysis in a worker thread and supports copying and exporting reports. The terminal commands below remain available.
 
-To build locally, run `Build-Windows.cmd` (installs PyInstaller 6.14.2 and creates `dist/CLUTCH-HashLab.exe`). The [Windows Actions workflow](https://github.com/0xCLUTCH404/CLUTCH-HashLab/actions/workflows/desktop-windows.yml) is intended to build a downloadable executable artifact; check its status before downloading. Review reports before sharing.
+To build locally, run `Build-Windows.cmd` (installs PyInstaller 6.14.2 and creates `dist/CLUTCH-HashLab.exe`). The Windows Actions workflow builds and validates developer artifacts. Use the published executable above for normal installation. Review reports before sharing.
 
 ### 🇬🇧 English · Did the downloaded file change?
 
@@ -85,12 +86,6 @@ status and errors still indicate whether verification succeeded.
 - [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 - [CI runs](https://github.com/0xCLUTCH404/CLUTCH-HashLab/actions)
 
-
-## Windows Desktop Preview
-
-![CLUTCH-HashLab Windows interface](docs/screenshots/CLUTCH-HashLab.webp)
-
-*Preview with CLUTCH logo added to the original screenshot; updated runtime capture pending.*
 
 ### Advanced Studio workflow
 
