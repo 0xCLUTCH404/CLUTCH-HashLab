@@ -11,13 +11,13 @@
 Choose examples/evidence in Build integrity manifest, export JSON outside that folder, then use the exported file as the baseline for Verify baseline. Alter only a disposable copy.
 
 See [Studio operator guide](docs/STUDIO.md) for workflow, limitations and verification. This is an experimental local workspace, not a production security product.
-For development, launch the current Studio workspace with `python desktop.py`. The command-line interface remains supported.
+For development, launch the current Studio workspace with `python src/desktop.py`. The command-line interface remains supported.
 
 ## Windows desktop
 
-For development from source, download and extract the repository, then double-click `Launch-Windows.cmd` (Python 3.10+ with Tk and the Windows Python launcher required), or run `python desktop.py`. The red, white and black interface uses the same CLI engine, runs analysis in a worker thread and supports copying and exporting reports. The terminal commands below remain available.
+For development from source, download and extract the repository, then double-click `scripts/Launch-Windows.cmd` (Python 3.10+ with Tk and the Windows Python launcher required), or run `python src/desktop.py`. The red, white and black interface uses the same CLI engine, runs analysis in a worker thread and supports copying and exporting reports. The terminal commands below remain available.
 
-To build locally, run `Build-Windows.cmd` (installs PyInstaller 6.14.2 and creates `dist/CLUTCH-HashLab.exe`). The Windows Actions workflow builds and validates developer artifacts. Use the published executable above for normal installation. Review reports before sharing.
+To build locally, run `scripts/Build-Windows.cmd` (installs PyInstaller 6.14.2 and creates `dist/CLUTCH-HashLab.exe`). The Windows Actions workflow builds and validates developer artifacts. Use the published executable above for normal installation. Review reports before sharing.
 
 ### 🇬🇧 English · Did the downloaded file change?
 
@@ -32,12 +32,12 @@ L’empreinte de référence doit venir d’une source de confiance. HashLab eff
 ## Usage
 
 ```sh
-python main.py example.bin
-python main.py example.bin --algorithm sha512
-python main.py example.bin --algorithm sha3_256
-python main.py example.bin --verify EXPECTED_SHA256_HEX
-python main.py first.bin second.bin --algorithm sha512 --format json
-python main.py --stdin < example.bin
+python src/main.py example.bin
+python src/main.py example.bin --algorithm sha512
+python src/main.py example.bin --algorithm sha3_256
+python src/main.py example.bin --verify EXPECTED_SHA256_HEX
+python src/main.py first.bin second.bin --algorithm sha512 --format json
+python src/main.py --stdin < example.bin
 ```
 
 Files are read in 1 MiB chunks. Supported algorithms are SHA-256, SHA-384, SHA-512 and their SHA-3
@@ -82,7 +82,7 @@ status and errors still indicate whether verification succeeded.
 
 ## Documentation and contributing
 
-- [Architecture](ARCHITECTURE.md) · [Technical guide](docs/technical-guide.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Technical guide](docs/technical-guide.md)
 - [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 - [CI runs](https://github.com/0xCLUTCH404/CLUTCH-HashLab/actions)
 
