@@ -1,8 +1,8 @@
 # CLUTCH-HashLab
 
-## Current release — 1 January 2027 · Studio preview
+## Current release — 1 January 2027 · Reference catalog preview
 
-**Windows x64 (desktop and laptop):** [Download CLUTCH-HashLab.exe](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/download/desktop-preview-2027-01-01/CLUTCH-HashLab.exe) · [SHA256SUMS.txt](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/download/desktop-preview-2027-01-01/SHA256SUMS.txt) · [Release details](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/tag/desktop-preview-2027-01-01). Verify the checksum before running. The portable executable is unsigned; source files are for developers.
+**Windows x64 (desktop and laptop):** [Download CLUTCH-HashLab.exe](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/download/desktop-preview-2027-01-01-seclists/CLUTCH-HashLab.exe) · [SHA256SUMS.txt](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/download/desktop-preview-2027-01-01-seclists/SHA256SUMS.txt) · [Release details](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/tag/desktop-preview-2027-01-01-seclists). Verify the checksum before running. The portable executable is unsigned; source files are for developers.
 
 ## CLUTCH Studio — development preview
 
@@ -92,5 +92,7 @@ status and errors still indicate whether verification succeeded.
 Use **Compare evidence manifests** to compare two validated JSON baselines with the same hash algorithm without opening any referenced file. Added, missing, modified and unchanged paths include both digests. Unique equal-size/hash pairs are possible relocations; repeated matches are explicitly ambiguous.
 
 ## Local reference catalog
+
+From the Windows executable, run `.\\CLUTCH-HashLab.exe --reference-catalog` in PowerShell to open the offline catalog. The normal launch mode is unchanged. For all available preview downloads, see the [releases page](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases).
 
 Inventory a locally installed SecLists-compatible reference library by file metadata and SHA-256, with duplicate detection and JSON comparison. See the [catalog guide](docs/SECLISTS.md). No data is bundled or transmitted.
