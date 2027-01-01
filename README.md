@@ -90,3 +90,7 @@ status and errors still indicate whether verification succeeded.
 ### Advanced Studio workflow
 
 Use **Compare evidence manifests** to compare two validated JSON baselines with the same hash algorithm without opening any referenced file. Added, missing, modified and unchanged paths include both digests. Unique equal-size/hash pairs are possible relocations; repeated matches are explicitly ambiguous.
+
+## Local reference catalog
+
+Inventory a locally installed SecLists-compatible reference library by file metadata and SHA-256, with duplicate detection and JSON comparison. See the [catalog guide](docs/SECLISTS.md). No data is bundled or transmitted.
