@@ -8,10 +8,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 8
     env:
-      RELEASE_TAG: desktop-preview-2026-12-30
+      RELEASE_TAG: desktop-preview-2027-01-01
       EXE_NAME: CLUTCH-HashLab.exe
       EXPECTED_TITLE: CLUTCH-HashLab
-      EXPECTED_SHA256: 48723b5000ca063aec4166048a3e6c01a00fb3a040a4b6e806d6c6dd229c6aeb
+      EXPECTED_SHA256: bf71e9d4b01b7dfe159a58bcda9d8ac00263368f29e82fbbf6cbccd29ea57326
     steps:
       - name: Download exact preview and verify checksum
         shell: pwsh
