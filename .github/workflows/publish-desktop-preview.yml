@@ -10,14 +10,14 @@ concurrency:
   group: desktop-preview-${{ github.repository }}
   cancel-in-progress: false
 env:
-  SOURCE_SHA: '7e3521278a43f81e46e8ec1798d9b982ae0e6547'
-  BUILD_RUN: '53197640538'
-  ARTIFACT_ID: '18424703555'
-  ARTIFACT_DIGEST: 'sha256:6b839848c71edeaac66e7df65617db97e7d855f897d256e3e9501ca6f31f0195'
+  SOURCE_SHA: 'd9e05030c9a3347acf75b27d3bb3525785ed94dd'
+  BUILD_RUN: '53243711134'
+  ARTIFACT_ID: '18443528204'
+  ARTIFACT_DIGEST: 'sha256:d3a2067957483776ba8fb17de99cc73d45adac7c08b9c3da0475a9d95a492551'
   ARTIFACT: 'CLUTCH-HashLab-Windows'
   EXE: 'CLUTCH-HashLab.exe'
-  TAG: 'desktop-preview-2027-01-01-seclists'
-  REQUIRED_RUNS: '53197640538:.github/workflows/desktop-windows.yml 53197640471:.github/workflows/ci.yml'
+  TAG: 'desktop-preview-2027-01-02-duplicate-content'
+  REQUIRED_RUNS: '53243711134:.github/workflows/desktop-windows.yml 53243711131:.github/workflows/ci.yml'
 jobs:
   verify-source:
     if: github.ref == 'refs/heads/main'
@@ -190,7 +190,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      OLD_PREVIEWS: 'desktop-preview-2027-01-01'
+      OLD_PREVIEWS: 'desktop-preview-2027-01-01-seclists'
       EXPECTED_SHA256: ${{ needs.verify-source.outputs.exe_sha }}
     steps:
       - name: Download and independently check the verified executable
@@ -214,7 +214,7 @@ jobs:
           fi
           if ! gh release view "$TAG" --repo "$repo" >/dev/null 2>&1; then
             printf 'CLUTCH Windows x64 desktop preview. For both desktop and laptop computers. Download the single executable; the sources are for developers only.\n\nSource: %s\nWindows build: https://github.com/%s/actions/runs/%s\nExecutable SHA-256: %s\n\nUnsigned development preview; manual usability and independent security review remain necessary. Review the project documentation and use only with authorization.\n' "$SOURCE_SHA" "$repo" "$BUILD_RUN" "$EXPECTED_SHA256" > release-notes.txt
-            gh release create "$TAG" "release-assets/$EXE" release-assets/SHA256SUMS.txt --repo "$repo" --target "$SOURCE_SHA" --prerelease --latest=false --title "Windows Desktop Preview — 01 Jan 2027 · Reference catalog" --notes-file release-notes.txt
+            gh release create "$TAG" "release-assets/$EXE" release-assets/SHA256SUMS.txt --repo "$repo" --target "$SOURCE_SHA" --prerelease --latest=false --title "Windows Desktop Preview — 02 Jan 2027 · Duplicate content" --notes-file release-notes.txt
           fi
           test "$(gh api "repos/$repo/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_SHA"
           gh release view "$TAG" --repo "$repo" --json assets | jq -e --arg exe "$EXE" '([.assets[].name] | sort) == ([$exe,"SHA256SUMS.txt"] | sort)'
@@ -231,7 +231,7 @@ jobs:
           for old in $OLD_PREVIEWS; do
             test "$old" != "$TAG"
             if grep -Fxq -- "$old" <<< "$existing"; then
-              test "$(gh api "repos/$repo/git/ref/tags/$old" --jq .object.sha)" = "e4e34951a612577a77b46b9d25004f1975f23a93"
+              test "$(gh api "repos/$repo/git/ref/tags/$old" --jq .object.sha)" = "7e3521278a43f81e46e8ec1798d9b982ae0e6547"
               test "$(gh release view "$old" --repo "$repo" --json isPrerelease --jq .isPrerelease)" = "true"
               gh release delete "$old" --repo "$repo" --yes
             fi
