@@ -1,8 +1,8 @@
 # CLUTCH-HashLab
 
-## Current release — 1 January 2027 · Reference catalog preview
+## Windows desktop releases
 
-**Windows x64 (desktop and laptop):** [Download CLUTCH-HashLab.exe](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/download/desktop-preview-2027-01-01-seclists/CLUTCH-HashLab.exe) · [SHA256SUMS.txt](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/download/desktop-preview-2027-01-01-seclists/SHA256SUMS.txt) · [Release details](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases/tag/desktop-preview-2027-01-01-seclists). Verify the checksum before running. The portable executable is unsigned; source files are for developers.
+**Windows x64 (desktop and laptop):** [Windows releases](https://github.com/0xCLUTCH404/CLUTCH-HashLab/releases). Choose the current published preview and download `CLUTCH-HashLab.exe` and `SHA256SUMS.txt`. Verify the checksum before running. The portable executable is unsigned; source files are for developers.
 
 ## CLUTCH Studio — development preview
 
