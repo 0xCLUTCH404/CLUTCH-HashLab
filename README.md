@@ -91,6 +91,8 @@ status and errors still indicate whether verification succeeded.
 
 Use **Compare evidence manifests** to compare two validated JSON baselines with the same hash algorithm without opening any referenced file. Added, missing, modified and unchanged paths include both digests. Unique equal-size/hash pairs are possible relocations; repeated matches are explicitly ambiguous.
 
+Use **Identify duplicate content** on one validated manifest to group equal size and digest records and estimate logical repeated bytes. It never opens or deletes referenced evidence; the estimate does not represent recoverable disk space. Studio supports the same six SHA-2/SHA-3 algorithms as the CLI.
+
 ## Local reference catalog
 
 From the Windows executable, run `.\CLUTCH-HashLab.exe --reference-catalog` in PowerShell to open the offline catalog. The normal launch mode is unchanged.

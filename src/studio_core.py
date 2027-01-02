@@ -8,7 +8,7 @@ from studio_common import Field, Operation, Report, export_report, read_local, s
 
 MAX_FILES=10000
 MAX_BYTES=16*1024**3
-ALGORITHMS=("sha256","sha384","sha512","sha3_256","sha3_512")
+ALGORITHMS=("sha256","sha384","sha512","sha3_256","sha3_384","sha3_512")
 COLS=("path","size","digest","status")
 
 
@@ -143,5 +143,26 @@ def compare_manifests(v):
         dict(counts),dict(counts),["Compares validated local manifest records without opening referenced paths. Equal size and digest indicate a possible relocation, not proof of a move, authenticity or custody. Ambiguous duplicate candidates are not paired."],metadata={"algorithm":algo})
 
 
+def duplicate_manifest(v):
+    """Group equal size/digest records without opening referenced evidence."""
+    algo,entries=parse_manifest(v["manifest"])
+    from collections import defaultdict
+    groups=defaultdict(list)
+    for path,identity in entries.items():
+        groups[identity].append(path)
+    duplicates=[(key,sorted(paths)) for key,paths in groups.items() if len(paths)>1]
+    duplicates.sort(key=lambda item:(-item[0][0]*(len(item[1])-1),item[0]))
+    rows=[]; repeated=0
+    for number,((size,digest),paths) in enumerate(duplicates,1):
+        repeated+=size*(len(paths)-1)
+        for path in paths:
+            rows.append(dict(group=number,path=path,size=size,digest=digest,group_size=len(paths)))
+    return Report("Manifest duplicate content",("group","path","size","digest","group_size"),rows,
+        {"Manifest paths":len(entries),"Duplicate groups":len(duplicates),"Paths in duplicate groups":len(rows),"Logical repeated bytes":repeated},
+        {"Paths in duplicate groups":len(rows),"Other paths":len(entries)-len(rows)},
+        ["Groups contain records with equal size and digest in the supplied manifest. No referenced evidence was opened or deleted. Logical repeated bytes counts all but one path per group; it is not recoverable disk space (hard links, compression and sparse files can change storage use). Verify baseline authenticity separately."],
+        metadata={"algorithm":algo,"analysis":"manifest-duplicates/v1"})
+
+
 def operations(_backend=None):
-    return [Operation("Build integrity manifest","Recursively hash up to 10,000 regular files / 16 GiB. Export a baseline to another directory.",(Field("root","Evidence directory","directory"),Field("algorithm","Algorithm","choice","sha256",ALGORITHMS)),manifest),Operation("Verify baseline","Re-hash a selected directory and identify matching, added, missing and modified files.",(Field("root","Evidence directory","directory"),Field("manifest","Baseline JSON","file")),verify), Operation("Compare evidence manifests","Compare two validated manifests and identify possible path relocations without opening evidence files.",(Field("baseline","Baseline manifest JSON","file"),Field("current","Current manifest JSON","file")),compare_manifests)]
+    return [Operation("Build integrity manifest","Recursively hash up to 10,000 regular files / 16 GiB. Export a baseline to another directory.",(Field("root","Evidence directory","directory"),Field("algorithm","Algorithm","choice","sha256",ALGORITHMS)),manifest),Operation("Verify baseline","Re-hash a selected directory and identify matching, added, missing and modified files.",(Field("root","Evidence directory","directory"),Field("manifest","Baseline JSON","file")),verify), Operation("Compare evidence manifests","Compare two validated manifests and identify possible path relocations without opening evidence files.",(Field("baseline","Baseline manifest JSON","file"),Field("current","Current manifest JSON","file")),compare_manifests), Operation("Identify duplicate content","Group matching size and digest records from one validated manifest without opening or deleting evidence.",(Field("manifest","Manifest JSON","file"),),duplicate_manifest)]
